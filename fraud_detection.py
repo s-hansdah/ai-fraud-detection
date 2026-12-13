@@ -80,46 +80,11 @@ def predict(model_path, data_path, output):
     data["risk"] = np.where(data["prediction"] == 1, "REVIEW", "LOW")
     data.to_csv(output, index=False); print("Predictions saved to", output)
 
-
-'''def predict_all(data_path, output="all_model_predictions.csv",
-                model_dir="artifacts"):
-
-    data = pd.read_csv(data_path)
-
-    model_files = {
-        "Logistic_Regression": "logistic_regression.joblib",
-        "Random_Forest": "random_forest.joblib",
-        "XGBoost": "xgboost.joblib",
-        "Combined_Model": "combined_soft_voting.joblib"
-    }
-
-    results = data.copy()
-
-    for name, filename in model_files.items():
-        bundle = joblib.load(Path(model_dir) / filename)
-
-        model = bundle["model"]
-        threshold = bundle["threshold"]
-        features = bundle["features"]
-
-        probabilities = model.predict_proba(data[features])[:, 1]
-        predictions = (probabilities >= threshold).astype(int)
-
-        results[f"{name}_Probability"] = probabilities
-        results[f"{name}_Prediction"] = predictions
-
-    results.to_csv(output, index=False)
-
-    print("Predictions generated successfully!")
-    print(f"Output saved to: {output}")'''
-
-
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="cmd", required=True)
     a = sub.add_parser("train"); a.add_argument("--data", required=True); a.add_argument("--output", default="artifacts")
     b = sub.add_parser("predict"); b.add_argument("--model", required=True); b.add_argument("--data", required=True); b.add_argument("--output", default="predictions.csv")
-    #c = sub.add_parser("predict-all"); c.add_argument("--data", required=True); c.add_argument("--output", default="all_model_predictions.csv"); c.add_argument("--model-dir", default="artifacts")
     args = parser.parse_args()
 
     if args.cmd == "train":
@@ -127,6 +92,3 @@ if __name__ == "__main__":
 
     elif args.cmd == "predict":
         predict(args.model, args.data, args.output)
-
-    #elif args.cmd == "predict-all":
-    #    predict_all(args.data, args.output, args.model_dir)
